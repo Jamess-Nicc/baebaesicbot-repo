@@ -22,4 +22,19 @@ bot = commands.Bot(command_prefix='$', intents=intents) #references the bot usin
 async def on_ready():
     print(f"logged in as, {bot.user.name}")
 
+@bot.event
+async def on_member_join(member):
+    await member.send(f"Welcome to the server. {member.name}!")
+
+@bot.event
+async def on_message(message):
+    if message.author == bot.user: #prevents the user from endlessly replying to their own bot prompt
+        return
+
+    if "shit" in message.content.lower():
+        await message.delete()
+        await message.channel.send(f"{message.author.mention} said {message.content}. This is not allowed.")
+
+    await bot.process_commands(message) #allows the bot to process the other commands while over riding the others. make sure to have it after the on message event always.
+
 bot.run(token, log_handler=handler, log_level=logging.DEBUG)
