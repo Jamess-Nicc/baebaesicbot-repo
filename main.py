@@ -3,6 +3,7 @@ from discord.ext import commands
 import logging
 from dotenv import load_dotenv
 import os
+from aiohttp import web #lightweight http import for render free hosting
 
 load_dotenv()
 
@@ -17,6 +18,24 @@ intents.message_content = True #manually enable message content intent
 intents.members = True #manually enable member intent
 
 bot = commands.Bot(command_prefix='$', intents=intents) #references the bot using the $ symbol prefix that would then have access to all intents declared and enabled
+
+#lightweight web server for Render hosting
+async def health_check(request):
+    return web.Response(text="Bot is running!")
+
+async def setup_hook():
+    app = web.Application()
+    app.router.add_get('/', health_check)
+    runner = web.AppRunner(app)
+    await runner.setup()
+
+    port = int(os.environ.get("PORT", 8080))
+    site = web.TCPSite(runner, '0.0.0.0', port)
+    await site.start()
+    print(f"Web server listening on port {port}")
+
+bot.setup_hook = setup_hook
+
 
 server_role_one = "very smart and cool guy"
 
